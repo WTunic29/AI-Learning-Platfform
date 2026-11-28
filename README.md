@@ -1,557 +1,300 @@
-# AI Learning Platform
+# NexaLearn — AI Learning Platform
 
-Aplicación móvil educativa desarrollada para la plataforma **AI Learning**, cuyo objetivo es proporcionar una base tecnológica para futuras funcionalidades de aprendizaje.
+Plataforma móvil de formación en Inteligencia Artificial, orientada a facilitar el aprendizaje y promover el uso efectivo de herramientas de IA en empresas y organizaciones.
 
-Este repositorio contiene el desarrollo correspondiente al **Sprint 1**, enfocado principalmente en la implementación de usuarios, registro y autenticación.
+> **Importante:** NexaLearn es una plataforma para aprender sobre Inteligencia Artificial. La aplicación no incorpora ni ejecuta modelos de IA como parte de sus funcionalidades actuales.
 
----
-
-## Estado actual del proyecto
-
-### Sprint 1 — Autenticación y gestión básica de usuarios
-
-Durante este Sprint se implementaron y probaron las siguientes historias de usuario:
-
-- **HU-01 — Registro de usuario**
-- **HU-02 — Inicio de sesión**
-
-El sistema permite actualmente:
-
-- Registrar usuarios.
-- Persistir usuarios en PostgreSQL.
-- Validar correos existentes.
-- Almacenar contraseñas utilizando BCrypt.
-- Iniciar sesión mediante correo y contraseña.
-- Validar las credenciales desde el backend.
-- Consumir la API REST desde Android.
-- Mostrar el resultado del login en la aplicación.
-- Manejar errores de conexión desde Android.
-- Probar los endpoints mediante Postman.
+Este repositorio contiene el MVP académico de NexaLearn: una aplicación Android conectada a un backend REST desarrollado con Spring Boot y una base de datos PostgreSQL.
 
 ---
 
-# Arquitectura del sistema
+## Tabla de contenido
 
-El proyecto utiliza una arquitectura **cliente-servidor**, donde la aplicación Android funciona como cliente y el backend desarrollado con Spring Boot proporciona una API REST.
-
-```text
-┌──────────────────────────────────────┐
-│            ANDROID APP               │
-│                                      │
-│          Java / Android              │
-│                                      │
-│       MainActivity                   │
-│            │                         │
-│            ▼                         │
-│      Retrofit / OkHttp               │
-└──────────────┬───────────────────────┘
-               │
-               │ HTTP / JSON
-               ▼
-┌──────────────────────────────────────┐
-│             BACKEND                  │
-│                                      │
-│           Spring Boot                │
-│                                      │
-│          Controller                  │
-│              │                       │
-│              ▼                       │
-│            Service                   │
-│              │                       │
-│              ▼                       │
-│          Repository                 │
-└──────────────┬───────────────────────┘
-               │
-               │ JPA / Hibernate
-               ▼
-┌──────────────────────────────────────┐
-│            PostgreSQL                │
-│                                      │
-│              Usuario                 │
-└──────────────────────────────────────┘
-```
-
-## Arquitectura Backend
-
-El backend utiliza una arquitectura por capas:
-
-```text
-Controller
-     │
-     ▼
-Service
-     │
-     ▼
-Repository
-     │
-     ▼
-PostgreSQL
-```
-
-### Controller
-Recibe las solicitudes HTTP provenientes de Android o Postman.
-
-Endpoints principales:
-
-```text
-POST /api/auth/register
-POST /api/auth/login
-```
-
-### Service
-Contiene la lógica de negocio relacionada con usuarios y autenticación:
-
-- Registrar usuarios.
-- Buscar usuarios por correo.
-- Validar credenciales.
-- Comparar contraseñas mediante BCrypt.
-- Generar respuestas.
-
-### Repository
-Utiliza Spring Data JPA para abstraer el acceso y la persistencia de datos.
-
-### PostgreSQL
-Base de datos relacional utilizada para almacenar la información de usuarios. Las contraseñas se almacenan mediante hash BCrypt y no como texto plano.
+- [Descripción](#descripción)
+- [Objetivo del proyecto](#objetivo-del-proyecto)
+- [Estado del MVP](#estado-del-mvp)
+- [Funcionalidades implementadas](#funcionalidades-implementadas)
+- [Arquitectura](#arquitectura)
+- [Tecnologías](#tecnologías)
+- [Estructura del repositorio](#estructura-del-repositorio)
+- [Configuración del entorno](#configuración-del-entorno)
+- [Ejecución local](#ejecución-local)
+- [Configuración Android–Backend](#configuración-androidbackend)
+- [Pruebas](#pruebas)
+- [Seguridad y autorización](#seguridad-y-autorización)
+- [Alcance y consideraciones](#alcance-y-consideraciones)
 
 ---
-
-# Arquitectura Android
-
-La aplicación móvil utiliza Java, Android Studio, Android SDK, Retrofit y OkHttp.
-
-Flujo principal:
-
-```text
-MainActivity
-      │
-      ▼
-LoginRequest
-      │
-      ▼
-ApiService
-      │
-      ▼
-RetrofitClient
-      │
-      ▼
-Spring Boot API
-      │
-      ▼
-LoginResponse
-      │
-      ▼
-MainActivity
-```
-
-## Estructura principal
-
-```text
-AI-Learning-Mobile/
-│
-├── app/
-│   └── src/
-│       └── main/
-│           ├── java/
-│           │   └── co/
-│           │       └── edu/
-│           │           └── unipiloto/
-│           │               └── ailearningmobile/
-│           │                   ├── dto/
-│           │                   │   ├── LoginRequest.java
-│           │                   │   └── LoginResponse.java
-│           │                   ├── network/
-│           │                   │   ├── ApiService.java
-│           │                   │   └── RetrofitClient.java
-│           │                   └── MainActivity.java
-│           ├── res/
-│           │   └── layout/
-│           │       └── activity_main.xml
-│           └── AndroidManifest.xml
-│
-└── build.gradle.kts
-```
-
----
-
-# HU-01 — Registro de usuario
 
 ## Descripción
 
-Como usuario, quiero crear una cuenta para poder acceder a la plataforma.
+NexaLearn es una aplicación móvil educativa cuyo propósito es ofrecer un entorno para consultar cursos y contenidos de formación relacionados con Inteligencia Artificial, realizar actividades académicas y hacer seguimiento del aprendizaje.
 
-## Flujo
+La solución está organizada en tres componentes principales:
 
-```text
-Android / Postman
-        │
-        ▼
-POST /api/auth/register
-        │
-        ▼
-AuthController
-        │
-        ▼
-AuthService
-        │
-        ├── Validar información
-        ├── Comprobar correo
-        └── Generar hash BCrypt
-                │
-                ▼
-        UsuarioRepository
-                │
-                ▼
-           PostgreSQL
-```
+1. **Aplicación móvil Android:** interfaz desde la que los usuarios interactúan con la plataforma.
+2. **Backend REST:** concentra las reglas de negocio, expone los endpoints y coordina la persistencia.
+3. **Base de datos PostgreSQL:** almacena usuarios, cursos, módulos, actividades y demás información de la plataforma.
 
-### Ejemplo de solicitud
+## Objetivo del proyecto
 
-```http
-POST /api/auth/register
-Content-Type: application/json
-```
+Facilitar procesos de formación en Inteligencia Artificial y apoyar la optimización del uso de herramientas de IA en empresas y organizaciones mediante una plataforma de aprendizaje.
 
-```json
-{
-    "nombre": "Christian",
-    "correo": "christian@example.com",
-    "password": "Password123"
-}
-```
+El enfoque del MVP es la gestión de la experiencia educativa: usuarios, cursos, contenidos, actividades, calificaciones, progreso y recursos. **No se debe interpretar como un producto que genere respuestas mediante IA o que entrene/ejecute modelos de Machine Learning.**
 
 ---
 
-# HU-02 — Inicio de sesión
+## Estado del proyecto
 
-## Descripción
+El proyecto presenta una solución cliente-servidor con:
 
-Como usuario registrado, quiero iniciar sesión con mi correo y contraseña para acceder a la plataforma.
+- Aplicación Android desarrollada en Java.
+- Backend REST con Java 21 y Spring Boot.
+- Persistencia relacional mediante PostgreSQL, Spring Data JPA e Hibernate.
+- Comunicación Android–Backend mediante Retrofit y OkHttp.
+- Autenticación de usuarios y gestión de roles y permisos.
+- Módulos académicos para cursos, contenidos, actividades, entregas, calificaciones y progreso.
+- Funcionalidades complementarias como notificaciones, foros, certificados, reclamos, recursos y espacios educativos.
 
-## Endpoint
+El repositorio contiene la implementación de los módulos descritos. Su comportamiento debe validarse en el entorno de ejecución con una base de datos y usuarios de prueba.
 
-```http
-POST /api/auth/login
-```
+## Funcionalidades implementadas en el código
 
-## Request
+### Usuarios y acceso
+- Registro de usuarios.
+- Inicio de sesión.
+- Solicitud y restablecimiento de contraseña.
+- Consulta y búsqueda de usuarios.
+- Cambio de rol.
+- Gestión de permisos adicionales y consulta de permisos efectivos.
 
-```json
-{
-    "correo": "christian@example.com",
-    "password": "Password123"
-}
-```
+### Formación y cursos
+- Consulta, búsqueda y gestión de cursos.
+- Asignación de docentes.
+- Gestión de módulos.
+- Consulta de contenidos asociados a usuarios y cursos.
+- Inscripción y cancelación de inscripción.
 
-## Flujo
+### Actividades y evaluación
+- Creación, consulta, actualización y eliminación de actividades.
+- Registro y consulta de entregas.
+- Registro y consulta de calificaciones.
+- Consulta de estudiantes asociados a cursos.
 
-```text
-Correo
-  │
-  ▼
-Buscar usuario
-  │
-  ▼
-Usuario encontrado
-  │
-  ▼
-Comparar contraseña con BCrypt
-  │
-  ▼
-¿Credenciales correctas?
-       │
-   ┌───┴───┐
-   │       │
-  Sí       No
-   │       │
-   ▼       ▼
- Login    Error
-exitoso
-```
+### Seguimiento del aprendizaje
+- Registro de progreso por módulo.
+- Consulta del progreso por curso.
+- Resumen de cursos y progreso del usuario.
 
----
-
-# BCrypt
-
-El sistema utiliza BCrypt para proteger las contraseñas almacenadas.
-
-```text
-Contraseña introducida
-        │
-        ▼
-      BCrypt
-        │
-        ▼
-Comparación con hash almacenado
-        │
-        ▼
-   ¿Coincide?
-    /      \
-  Sí        No
-  │          │
-  ▼          ▼
-Login      Error
-```
+### Funcionalidades complementarias
+- Foros por curso.
+- Notificaciones y marcado de notificaciones como leídas.
+- Emisión, consulta y verificación de certificados.
+- Gestión de recursos y descarga de recursos.
+- Reclamos y respuestas.
+- Reportes de resumen.
+- Consulta de espacios educativos y funcionalidades relacionadas con geolocalización.
 
 ---
 
-# Comunicación REST
+## Arquitectura
 
-La aplicación Android consume el backend mediante una API REST y JSON.
+La solución utiliza una arquitectura cliente-servidor. Android consume la API REST; el backend organiza las responsabilidades por capas y accede a PostgreSQL mediante JPA/Hibernate.
 
 ```text
-Android
-   │
-   │ POST /api/auth/login
-   ▼
-Spring Boot
-   │
-   ▼
-AuthController
-   │
-   ▼
-AuthService
-   │
-   ▼
-PostgreSQL
+┌────────────────────────────────────────────┐
+│              ANDROID MOBILE APP            │
+│                                            │
+│          Java · Android SDK                │
+│                                            │
+│       Activities · DTOs · Adapters          │
+│                    │                       │
+│             Retrofit / OkHttp              │
+└────────────────────┬───────────────────────┘
+                     │ HTTP / JSON
+                     ▼
+┌────────────────────────────────────────────┐
+│                BACKEND REST                │
+│                                            │
+│                 Spring Boot                │
+│                                            │
+│  Controllers → Services → Repositories     │
+│                    │                       │
+│          Autorización y reglas             │
+└────────────────────┬───────────────────────┘
+                     │ JPA / Hibernate
+                     ▼
+┌────────────────────────────────────────────┐
+│                 PostgreSQL                 │
+│                                            │
+│ Usuarios · Cursos · Módulos · Actividades  │
+│ Calificaciones · Progreso · Recursos       │
+└────────────────────────────────────────────┘
 ```
+
+### Backend por capas
+
+| Capa | Responsabilidad |
+|---|---|
+| `controller` | Recibir solicitudes HTTP y devolver respuestas. |
+| `service` | Ejecutar reglas de negocio, validaciones y coordinación de operaciones. |
+| `repository` | Acceder a los datos mediante Spring Data JPA. |
+| `model` | Representar las entidades del dominio. |
+| `dto` | Definir los datos de entrada y salida de la API. |
+| `config` | Contener configuración transversal, como el codificador de contraseñas. |
+| `exception` | Gestionar excepciones y respuestas de error. |
+
+### Android
+
+La aplicación móvil está organizada alrededor de Activities, DTOs, adaptadores y componentes de red. Retrofit define la comunicación con la API y OkHttp gestiona las solicitudes HTTP.
+
+### Nginx en el entorno de pruebas
+
+Durante el desarrollo también se realizaron pruebas de arquitectura y comunicación con Nginx junto al backend Spring Boot, incluyendo escenarios de alternancia/hibernación de puertos. La configuración de Nginx utilizada en esas pruebas no está incluida en este paquete; por tanto, el diagrama anterior representa los componentes de aplicación que sí están presentes en el repositorio y no una configuración de despliegue reproducible de Nginx.
 
 ---
 
-# Retrofit y OkHttp
+## Tecnologías
 
-Retrofit permite definir los endpoints mediante interfaces:
+### Aplicación móvil
 
-```java
-@POST("api/auth/login")
-Call<LoginResponse> login(@Body LoginRequest request);
-```
+| Tecnología | Uso |
+|---|---|
+| Java | Desarrollo de la aplicación Android. |
+| Android SDK | Componentes y ejecución móvil. |
+| Retrofit | Consumo de la API REST. |
+| Gson | Conversión de JSON. |
+| OkHttp | Comunicación HTTP y logging. |
+| Material Components | Componentes de interfaz. |
+| Google Play Services Location | Funcionalidades de ubicación. |
 
-Flujo:
+### Backend
 
-```text
-MainActivity
-      │
-      ▼
-ApiService
-      │
-      ▼
-Retrofit
-      │
-      ▼
-OkHttp
-      │
-      ▼
-HTTP Request
-      │
-      ▼
-Spring Boot
-```
+| Tecnología | Uso |
+|---|---|
+| Java 21 | Lenguaje del backend. |
+| Spring Boot 4.1.1 | Framework de aplicación. |
+| Spring WebMVC | Endpoints REST. |
+| Spring Data JPA | Persistencia y repositorios. |
+| Hibernate | Mapeo objeto-relacional. |
+| Jakarta Validation | Validación de datos de entrada. |
+| BCrypt (Spring Security Crypto) | Hash y verificación de contraseñas. |
+| ZXing | Generación/lectura de códigos relacionados con certificados. |
+| Apache PDFBox | Generación o manipulación de documentos PDF. |
 
----
+### Persistencia y herramientas
 
-# Configuración de comunicación local
-
-Durante las pruebas con el emulador Android se utilizó:
-
-```bash
-adb reverse tcp:8080 tcp:8080
-```
-
-La aplicación utiliza:
-
-```text
-http://127.0.0.1:8080/
-```
-
-cuando el redireccionamiento mediante `adb reverse` está activo.
-
----
-
-# Pruebas realizadas
-
-Las funcionalidades del Sprint fueron probadas utilizando:
-
-- Postman.
+- PostgreSQL.
+- Maven Wrapper.
+- Gradle.
 - Android Studio.
-- Emulador Pixel 8.
-- Logcat.
-
-## Caso 1 — Registro exitoso
-
-```text
-POST /api/auth/register
-        │
-        ▼
-Spring Boot
-        │
-        ▼
-PostgreSQL
-```
-
-**Resultado:** Exitoso.
-
-## Caso 2 — Registro con correo existente
-
-Se intenta registrar nuevamente un usuario con un correo que ya existe.
-
-**Resultado:** Validado.
-
-## Caso 3 — Login correcto
-
-Credenciales:
-
-```text
-Correo: christian@example.com
-Contraseña: Password123
-```
-
-Respuesta:
-
-```text
-HTTP 200 OK
-```
-
-Logcat:
-
-```text
-Login exitoso: Christian
-```
-
-**Resultado:** Exitoso.
-
-## Caso 4 — Contraseña incorrecta
-
-Se utiliza un correo válido junto con una contraseña incorrecta.
-
-**Resultado:** Validado.
-
-## Caso 5 — Servidor apagado
-
-Cuando el backend no está disponible, Android detecta el fallo mediante el callback de Retrofit.
-
-**Resultado:** Validado.
+- IntelliJ IDEA.
+- Postman.
+- Git y GitHub.
+- Nginx (utilizado en pruebas de arquitectura; su configuración no está incluida en este ZIP).
 
 ---
 
-# Herramientas utilizadas
-
-| Herramienta | Función |
-|---|---|
-| IntelliJ IDEA | Desarrollo backend |
-| Android Studio | Desarrollo Android |
-| Postman | Pruebas API |
-| PostgreSQL | Base de datos |
-| Git | Control de versiones |
-| GitHub | Repositorio |
-
----
-
-# Tecnologías
-
-## Android
-
-| Tecnología | Función |
-|---|---|
-| Java | Lenguaje de programación |
-| Android Studio | IDE |
-| Android SDK | Desarrollo móvil |
-| Retrofit | Cliente REST |
-| OkHttp | Cliente HTTP |
-| JSON | Intercambio de datos |
-
-## Backend
-
-| Tecnología | Función |
-|---|---|
-| Java | Lenguaje de programación |
-| Spring Boot | Framework backend |
-| Spring Web | API REST |
-| Spring Data JPA | Persistencia |
-| Hibernate | ORM |
-| BCrypt | Protección de contraseñas |
-
-## Base de datos
-
-| Tecnología | Función |
-|---|---|
-| PostgreSQL | Base de datos relacional |
-
----
-
-# Base de datos
-
-La persistencia utiliza:
+## Estructura del repositorio
 
 ```text
-Spring Data JPA
-        │
-        ▼
-Hibernate
-        │
-        ▼
-PostgreSQL
-```
-
-La entidad principal implementada durante este Sprint es:
-
-```text
-Usuario
+AI-Learning-Platfform-DESARROLLO/
+│
+├── backend-api/
+│   └── ai-learning-api/
+│       ├── src/main/java/co/edu/unipiloto/ailearning/api/
+│       │   ├── config/
+│       │   ├── controller/
+│       │   ├── dto/
+│       │   ├── exception/
+│       │   ├── model/
+│       │   ├── repository/
+│       │   └── service/
+│       ├── src/main/resources/
+│       │   └── application.properties
+│       ├── .env.example
+│       ├── mvnw
+│       └── pom.xml
+│
+├── mobile-app/
+│   └── AILearningMobile/
+│       ├── app/
+│       │   └── src/main/
+│       │       ├── java/co/edu/unipiloto/ailearningmobile/
+│       │       └── res/
+│       ├── gradle/
+│       └── build.gradle.kts
+│
+├── database/
+│   └── schema.sql
+│
+└── README.md
 ```
 
 ---
 
-# Configuración y seguridad
+## Configuración del entorno
 
-Las credenciales reales de la base de datos no deben almacenarse en el repositorio público.
+### Requisitos
 
-No publicar valores reales de:
+- JDK 21 para el backend.
+- Maven Wrapper incluido en el proyecto.
+- PostgreSQL.
+- Android Studio y Android SDK para la aplicación móvil.
+- Gradle Wrapper incluido en el proyecto Android.
+- Un emulador Android o dispositivo físico.
 
-```properties
-spring.datasource.password
+### 1. Base de datos
+
+Crear una base de datos PostgreSQL llamada:
+
+```sql
+CREATE DATABASE ai_learning;
 ```
 
-Se recomienda utilizar:
+El archivo `database/schema.sql` contiene consultas y sentencias SQL de apoyo del proyecto. El backend tiene configurado Hibernate con `ddl-auto=update`, por lo que el esquema también se actualiza desde las entidades al iniciar la aplicación.
 
-```text
-application-example.properties
-```
+### 2. Variables de entorno del backend
 
-Ejemplo:
+El archivo `application.properties` utiliza la variable `DB_PASSWORD`:
 
 ```properties
 spring.datasource.url=jdbc:postgresql://localhost:5432/ai_learning
-spring.datasource.username=TU_USUARIO
-spring.datasource.password=TU_PASSWORD
+spring.datasource.username=postgres
+spring.datasource.password=${DB_PASSWORD}
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+
+server.port=8080
+spring.config.import=optional:file:.env[.properties]
 ```
 
-El archivo con credenciales reales debe estar incluido en `.gitignore`.
+En la carpeta `backend-api/ai-learning-api`, crear un archivo `.env` a partir de `.env.example`:
 
----
-
-# Ejecución del Backend
-
-## Requisitos
-
-- JDK 21.
-- IntelliJ IDEA.
-- PostgreSQL.
-- Maven/Gradle según la configuración del proyecto.
-
-## Pasos
-
-1. Abrir el proyecto backend en IntelliJ IDEA.
-2. Verificar que PostgreSQL esté ejecutándose.
-3. Configurar las credenciales de PostgreSQL.
-4. Ejecutar `AiLearningApiApplication`.
-5. Verificar que Spring Boot inicie correctamente.
-
-Puerto:
-
-```text
-8080
+```properties
+DB_PASSWORD=tu_password_local
 ```
 
-URL local:
+No subir el archivo `.env` ni credenciales reales al repositorio.
+
+### 3. Ejecutar el backend
+
+Desde la carpeta `backend-api/ai-learning-api`:
+
+**Windows:**
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+**Linux / macOS:**
+
+```bash
+./mvnw spring-boot:run
+```
+
+El backend utiliza el puerto `8080`:
 
 ```text
 http://localhost:8080
@@ -559,266 +302,154 @@ http://localhost:8080
 
 ---
 
-# Ejecución de Android
+## Configuración Android–Backend
 
-## Requisitos
+La URL base de la API se configura mediante `API_BASE_URL` en el archivo `local.properties` del proyecto Android.
 
-- Android Studio.
-- Android SDK.
-- Emulador Android.
-- JDK compatible con el proyecto.
+En `mobile-app/AILearningMobile`, crear o editar:
 
-## Pasos
+```properties
+API_BASE_URL=http://10.0.2.2:8080/
+```
 
-1. Abrir el proyecto `AILearningMobile`.
-2. Iniciar el emulador Pixel 8.
-3. Verificar que el backend esté ejecutándose.
-4. Configurar:
+`10.0.2.2` permite que el emulador Android acceda al `localhost` de la máquina anfitriona.
+
+Para un dispositivo físico, utilizar la dirección IP local del equipo que ejecuta el backend, siempre que ambos estén en la misma red y el firewall permita la conexión.
+
+Si el entorno de pruebas utiliza `adb reverse`, se puede redirigir el puerto:
 
 ```bash
 adb reverse tcp:8080 tcp:8080
 ```
 
-5. Ejecutar la aplicación.
-6. Introducir las credenciales.
-7. Presionar **Ingresar**.
+En ese escenario, la URL correspondiente puede configurarse como:
+
+```properties
+API_BASE_URL=http://127.0.0.1:8080/
+```
+
+La URL debe terminar en `/` para mantener la composición esperada de las rutas de Retrofit.
+
+### Ejecutar Android
+
+1. Abrir `mobile-app/AILearningMobile` en Android Studio.
+2. Esperar la sincronización de Gradle.
+3. Configurar `API_BASE_URL` en `local.properties`.
+4. Iniciar el backend y verificar la conexión con PostgreSQL.
+5. Iniciar un emulador o conectar un dispositivo.
+6. Ejecutar la configuración `app`.
 
 ---
 
-# Alcance del Sprint
+## API REST
 
-## Incluido
+Los controladores del backend exponen endpoints agrupados por recurso. Entre los grupos presentes en el código se encuentran:
 
-- Registro.
-- Login.
-- Persistencia.
-- PostgreSQL.
-- BCrypt.
-- API REST.
-- Integración Android-Backend.
-- Pruebas Postman.
-- Pruebas Android.
-- Manejo de errores de conexión.
+| Recurso | Ruta base | Operaciones representativas |
+|---|---|---|
+| Autenticación | `/api/auth` | Registro, login y recuperación de contraseña. |
+| Usuarios | `/api/usuarios` | Consulta, búsqueda, cambio de rol y eliminación. |
+| Permisos | `/api/usuarios` | Concesión, consulta y revocación de permisos adicionales. |
+| Cursos | `/api/cursos` | Consulta, búsqueda, creación, actualización y eliminación. |
+| Módulos | `/api/modulos` | Consulta y gestión de módulos. |
+| Actividades | `/api/actividades` | Creación, consulta, actualización y eliminación. |
+| Entregas | `/api/entregas` | Registro y consulta de entregas. |
+| Calificaciones | `/api/calificaciones` | Registro y consulta de calificaciones. |
+| Inscripciones | `/api/inscripciones` | Inscripción, consulta y cancelación. |
+| Progreso | `/api/progreso` | Registro y consulta de progreso académico. |
+| Contenidos | `/api/contenidos` | Consulta de contenidos por usuario y curso. |
+| Recursos | `/api/recursos` | Consulta, gestión y descarga de recursos. |
+| Certificados | `/api/certificados` | Emisión, consulta y verificación. |
+| Foros | `/api/foros` | Creación y consulta de mensajes por curso. |
+| Notificaciones | `/api/notificaciones` | Consulta y marcado como leído. |
+| Reclamos | `/api/reclamos` | Registro, consulta y respuesta. |
+| Reportes | `/api/reportes` | Consulta de resumen. |
+| Espacios educativos | `/api/espacios-educativos` | Consulta de espacios y espacios cercanos. |
+| Geolocalización | `/api/geolocalizacion` | Consulta de información de ubicación. |
 
-## No incluido todavía
+Los métodos y parámetros específicos se encuentran en las clases del paquete `controller`. Para validar el comportamiento de cada endpoint, se recomienda utilizar Postman con una base de datos preparada para pruebas.
 
-- JWT.
-- Refresh Token.
-- Recuperación de contraseña.
-- Gestión avanzada de sesiones.
-- Perfil completo del usuario.
-- Funcionalidades avanzadas de aprendizaje.
-- Sistema completo de cursos.
-- Sistema de progreso.
-- Funcionalidades de inteligencia artificial.
+### Ejemplos de endpoints
 
-Estas funcionalidades podrán incorporarse en futuros Sprints.
+Registro:
 
----
-
-# Próximos Sprints
-
-```text
-Sprint 1
-│
-├── Registro
-└── Login
-        │
-        ▼
-Sprint 2
-│
-├── JWT
-├── Sesiones
-└── Perfil
-        │
-        ▼
-Sprint 3
-│
-├── Contenido educativo
-├── Cursos
-└── Progreso
-        │
-        ▼
-Sprints posteriores
-│
-├── Funcionalidades de IA
-├── Recomendaciones
-└── Analítica de aprendizaje
+```http
+POST /api/auth/register
 ```
 
----
+Inicio de sesión:
 
-# Definition of Done
-
-## Infraestructura
-
--  Android Studio configurado.
--  IntelliJ IDEA configurado.
--  JDK 21 configurado.
--  PostgreSQL configurado.
--  Git configurado.
--  Postman configurado.
-
-## Backend
-
--  Spring Boot funcionando.
--  PostgreSQL conectado.
--  Spring Data JPA configurado.
--  Entidad `Usuario`.
--  `UsuarioRepository`.
--  DTOs.
--  `AuthService`.
--  `AuthController`.
--  BCrypt.
-
-## HU-01
-
--  Endpoint de registro.
--  Registro de usuarios.
--  Validación de correo.
--  Correo único.
--  Hash de contraseña.
--  Persistencia en PostgreSQL.
--  Prueba mediante Postman.
--  Prueba desde Android.
-
-## HU-02
-
--  Endpoint de login.
--  Búsqueda de usuario.
--  Validación de contraseña.
--  BCrypt.
--  Respuesta de autenticación.
--  Prueba mediante Postman.
--  Prueba desde Android.
--  Manejo de errores.
--  Comunicación Android-Backend.
-
-## Entrega
-
--  Pruebas Postman.
--  Pruebas Android.
--  Evidencias.
--  Código funcional.
--  README.
--  Commit final.
--  Push final a GitHub.
-
----
-
-#  Control de versiones
-
-Antes de realizar la entrega:
-
-```bash
-git status
+```http
+POST /api/auth/login
 ```
 
-Después:
+Consultar cursos:
 
-```bash
-git add .
+```http
+GET /api/cursos
 ```
 
-Commit:
+Consultar actividades de un curso:
 
-```bash
-git commit -m "feat: implement user registration and login"
+```http
+GET /api/actividades/curso/{cursoId}
 ```
 
-Push:
+Crear una actividad:
 
-```bash
-git push
-```
-
-Antes del `push`, verificar que no se incluyan `application.properties` ni otros archivos con credenciales reales.
-
----
-
-# Resultado final del Sprint 1
-
-El Sprint establece una primera versión funcional de **AI Learning Platform**:
-
-```text
-                    PostgreSQL
-                         ▲
-                         │
-                    JPA / Hibernate
-                         ▲
-                         │
-                    Spring Boot
-                         ▲
-                         │
-                     REST API
-                         ▲
-                         │
-                  Retrofit / OkHttp
-                         ▲
-                         │
-                    Android App
-```
-
-El usuario puede:
-
-```text
-Crear una cuenta
-      │
-      ▼
-Usuario almacenado
-en PostgreSQL
-      │
-      ▼
-Introducir credenciales
-      │
-      ▼
-Backend valida BCrypt
-      │
-      ▼
-Credenciales correctas
-      │
-      ▼
-Login exitoso
-```
-
-Con esto se establece la base técnica necesaria para continuar con los siguientes Sprints.
-
----
-
-# Proyecto
-
-**AI Learning Platform**
-
-### Sprint
-
-**Sprint 1 — Autenticación y gestión básica de usuarios**
-
-### Historias implementadas
-
-- **HU-01 — Registro de usuario**
-- **HU-02 — Inicio de sesión**
-
-### Stack principal
-
-```text
-Android
-Java
-Retrofit
-OkHttp
-        │
-        ▼
-Spring Boot
-Spring Web
-Spring Data JPA
-Hibernate
-BCrypt
-        │
-        ▼
-PostgreSQL
+```http
+POST /api/actividades/curso/{cursoId}?actorId={actorId}
 ```
 
 ---
 
-## Nota
+## Pruebas
 
-Este README documenta el alcance y la arquitectura correspondiente al **primer Sprint**. Las funcionalidades adicionales serán incorporadas progresivamente en los siguientes incrementos del proyecto.
+Durante el desarrollo se utilizaron Postman para validar endpoints y flujos del backend, y pruebas de carga para observar el comportamiento del sistema bajo solicitudes concurrentes. También se realizaron pruebas de integración y ejecución desde el emulador Android.
+
+Durante la validación funcional se revisaron flujos de autorización, administración de usuarios y gestión de actividades, incluyendo respuestas de acceso permitido y denegado.
+
+**Nota:** los resultados de pruebas de carga no se cuantifican en este README porque este paquete no incluye métricas, scripts ni un reporte de resultados de rendimiento. No se deben interpretar como benchmarks reproducibles.
+
+---
+
+## Seguridad y autorización
+
+### Contraseñas
+
+El backend utiliza BCrypt para generar y verificar hashes de contraseñas. Las contraseñas no deben almacenarse como texto plano.
+
+### Roles y permisos
+
+La arquitectura separa roles y permisos:
+
+- `Rol` define perfiles como `ESTUDIANTE`, `DOCENTE`, `ADMIN` y `SUPERADMIN`.
+- `Permiso` representa acciones que el sistema puede autorizar.
+- `UsuarioPermiso` almacena permisos adicionales asignados a usuarios.
+- `RolPermisosService` define los permisos base por rol.
+- `AutorizacionService` calcula los permisos efectivos y comprueba el acceso.
+- `AccesoDenegadoException` y `GlobalExceptionHandler` permiten responder con `403 Forbidden` ante accesos denegados.
+
+Los permisos efectivos combinan los permisos base del rol con los permisos adicionales del usuario. El rol `SUPERADMIN` tiene acceso completo según la lógica implementada.
+
+### Configuración sensible
+
+- Mantener las credenciales en variables de entorno o archivos locales ignorados por Git.
+- No publicar `.env`, contraseñas ni datos personales de prueba.
+- Revisar `application.properties` antes de publicar cambios.
+
+---
+
+## Alcance y consideraciones
+
+- NexaLearn es una plataforma educativa sobre Inteligencia Artificial; no incorpora modelos de IA en el MVP descrito.
+- El repositorio contiene el código de funcionalidades de distintos módulos. Su estado operativo debe verificarse ejecutando la aplicación y sus pruebas.
+- La configuración de Nginx utilizada durante pruebas externas no está incluida en este paquete.
+- `database/schema.sql` contiene consultas y datos de apoyo de desarrollo; revisar el archivo antes de ejecutarlo en una base de datos distinta a la de pruebas.
+- La configuración actual de Hibernate utiliza `ddl-auto=update`, adecuada para el entorno de desarrollo descrito, pero debe revisarse antes de un despliegue productivo.
+
+---
+
+## Equipo y contexto
+
+Proyecto académico desarrollado en el contexto de Ingeniería de Sistemas en la **Universidad Piloto de Colombia**.
