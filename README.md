@@ -191,7 +191,7 @@ Durante el desarrollo también se realizaron pruebas de arquitectura y comunicac
 - IntelliJ IDEA.
 - Postman.
 - Git y GitHub.
-- Nginx (utilizado en pruebas de arquitectura; su configuración no está incluida en este ZIP).
+- Nginx (utilizado en pruebas de arquitectura; su configuración no está incluida en esta versión del proyecto).
 
 ---
 
